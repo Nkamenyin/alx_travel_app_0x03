@@ -1,17 +1,16 @@
 from django.shortcuts import render
-from rest_framework import viewsets
-from .models import Listing, Booking
-from .serializers import ListingSerializer, BookingSerializer
-
-import requests
-from django.conf import settings
+from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
-from .models import Booking, Payment
+from django.conf import settings
+import requests
+
+from .models import Listing, Booking, Payment
+from .serializers import ListingSerializer, BookingSerializer
+from .tasks import send_booking_confirmation_email  # Celery task
 
 
-# Create your views here.
+# LISTINGS
 class ListingViewSet(viewsets.ModelViewSet):
     """
     ViewSet for managing listings.
@@ -21,6 +20,7 @@ class ListingViewSet(viewsets.ModelViewSet):
     serializer_class = ListingSerializer
 
 
+# BOOKINGS
 class BookingViewSet(viewsets.ModelViewSet):
     """
     ViewSet for managing bookings.
@@ -29,12 +29,29 @@ class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
 
+    def perform_create(self, serializer):
+        """
+        Trigger Celery background task after booking creation.
+        """
+        booking = serializer.save()
+
+        # Trigger Celery background email task
+        try:
+            user_email = booking.user.email if hasattr(booking, "user") else "test@example.com"
+            send_booking_confirmation_email.delay(user_email, booking.id)
+        except Exception as e:
+            print(f"Failed to trigger email task: {e}")
 
 
+# PAYMENT HANDLERS (CHAPA)
 CHAPA_INIT_URL = "https://api.chapa.co/v1/transaction/initialize"
 CHAPA_VERIFY_URL = "https://api.chapa.co/v1/transaction/verify/"
 
+
 class InitializePaymentView(APIView):
+    """
+    Initiates a payment using Chapa API and stores it in the Payment model.
+    """
     def post(self, request):
         booking_id = request.data.get("booking_id")
         amount = request.data.get("amount")
@@ -72,6 +89,9 @@ class InitializePaymentView(APIView):
 
 
 class VerifyPaymentView(APIView):
+    """
+    Verifies the payment status with Chapa and updates the Payment model.
+    """
     def get(self, request):
         tx_ref = request.query_params.get("tx_ref")
         if not tx_ref:
@@ -93,3 +113,4 @@ class VerifyPaymentView(APIView):
 
         payment.save()
         return Response(data, status=200)
+    

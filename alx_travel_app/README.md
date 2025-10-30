@@ -1,91 +1,66 @@
 Overview
-This task focuses on integrating the Chapa Payment Gateway into a Django-based travel booking application. Learners will implement secure payment initiation, verification, and status handling for bookings. The workflow covers creating models for payment tracking, API endpoints for initiating and verifying payments, and integrating background email notifications upon successful payment.
+This task focuses on enhancing the alx_travel_app project by implementing asynchronous background processing using Celery with RabbitMQ as the message broker. The main feature added is an email notification system that sends booking confirmations without blocking the main request-response cycle. This ensures improved performance and a better user experience.
 
 Learning Objectives
-By the end of this task, learners will be able to:
+By completing this task, learners will:
 
-Configure and securely store API credentials for third-party payment gateways.
-Create Django models to manage and track payment transactions.
-Build API endpoints for payment initiation and verification.
-Implement payment workflows integrated into a booking system.
-Handle payment status updates and transaction logging.
-Test payment flows using a sandbox environment.
+Understand how to integrate Celery with RabbitMQ in a Django application.
+Learn to configure asynchronous task processing for improved performance.
+Implement an email notification feature triggered by user actions.
+Gain experience in working with Django’s email backend for automated communications.
 Learning Outcomes
-Upon completing this task, learners will be able to:
+After completing this task, learners will be able to:
 
-Successfully connect a Django application to the Chapa API.
-Initiate payments and direct users to secure payment pages.
-Verify payment statuses and update records accordingly.
-Send automated confirmation emails after successful transactions.
-Demonstrate a fully functional and tested payment flow in a booking context.
+Configure and run Celery with RabbitMQ as a message broker.
+Create and manage shared tasks in Django using Celery.
+Trigger Celery tasks from Django views or viewsets.
+Test and verify asynchronous operations such as sending emails.
 Key Concepts
-API Integration – Connecting Django with the Chapa API for payment processing.
-Secure Credential Management – Storing API keys in environment variables.
-Django Models – Structuring and persisting payment transaction data.
-HTTP Requests – Sending POST and GET requests to initiate and verify payments.
-Asynchronous Tasks – Using Celery for sending confirmation emails.
-Error Handling – Managing failed or incomplete payments gracefully.
+Asynchronous Task Processing: Running time-consuming tasks in the background.
+Message Broker: Middleware (RabbitMQ) used to send and receive task messages between Django and Celery.
+Celery Configuration: Setting up celery.py and integrating it into settings.py.
+Shared Tasks: Functions decorated with @shared_task for execution by Celery workers.
+Email Backend in Django: Configuring SMTP settings for sending automated emails.
 Tools and Libraries
-Django – Backend framework for building the application.
-PostgreSQL – Database for persisting bookings and payment data.
-Chapa API – Payment gateway for initiating and verifying transactions.
-Requests – Python library for making API calls to Chapa.
-Celery – For background email sending after successful payment.
-dotenv – For managing environment variables securely.
+Django – Backend web framework for building the application.
+Celery – Distributed task queue for background task execution.
+RabbitMQ – Message broker to handle communication between Django and Celery.
+SMTP Email Backend – For sending booking confirmation emails.
 Additional Resources
-Online Payment Gateway Integration: A Thorough Guide
-Integrating Payment Gateways in Django: A Guide for E-Commerce Projects
+What is a Message Queue?
+Everything about Celery
+RabbitMQ with Python: From Basics to Advanced Messaging Patterns (A Practical Guide)
+Building a Sample Project Using Celery with Python
 Real-World Use Case
-Payment processing is a critical feature in online booking systems, e-commerce platforms, and subscription-based services. This task simulates integrating a real-world payment gateway (Chapa) into a travel booking application. The workflow mirrors industry standards, covering secure payment initiation, transaction tracking, verification, and automated communication, skills essential for professional backend development in fintech, travel, and e-commerce solutions.
-
+In real-world travel or booking platforms like Booking.com or Airbnb, sending booking confirmation emails instantly is critical but should not delay the user experience. Using Celery with RabbitMQ, the email sending process can be offloaded to a background worker, ensuring users receive instant feedback while the system handles notifications asynchronously. This approach is scalable and can also be extended to other time-consuming tasks such as invoice generation, report creation, or SMS notifications.
 Tasks
-0. Integration of Chapa API for Payment Processing in Django
+0. Background Task Management with Celery and Email Notifications in Django
 mandatory
-Score: 0.0% (Checks completed: 0.0%)
 Objective
 
-Integrate the Chapa API for handling payments, allowing users to make bookings with secure payment options. Configure the API to initiate and verify payments and handle the payment status accordingly.
+Configure Celery with RabbitMQ to handle background tasks and implement an email notification feature for bookings.
 
 Instructions
 
 Duplicate Project:
 
-Duplicate the project alx_travel_app_0x01 to alx_travel_app_0x02
-Set Up Chapa API Credentials:
+Duplicate the project alx_travel_app_0x02 to alx_travel_app_0x03
+Configure Celery:
 
-Create an account with Chapa (https://developer.chapa.co/) to obtain the API keys.
-Store the API keys in environment variables for security (CHAPA_SECRET_KEY).
-Create Payment Model:
+Set up Celery with RabbitMQ as the message broker.
+Add Celery configurations in settings.py and create a celery.py file in the project root.
+Define Email Task:
 
-In listings/models.py, create a Payment model to store payment-related information such as booking reference, payment status, amount, and transaction ID.
-Create Payment API View:
+In listings/tasks.py, create a shared task function to send a booking confirmation email.
+Ensure the email task uses the Django email backend configured in settings.py.
+Trigger Email Task:
 
-In listings/views.py, create an API endpoint that initiates the payment by making a POST request to the Chapa API with booking details.
-Upon initiating the payment, store the transaction ID returned by Chapa and set the initial status to “Pending.”
-Verify Payment:
+Modify the BookingViewSet to trigger the email task upon booking creation using delay().
+Test Background Task:
 
-Add an endpoint in the API to verify the payment status with Chapa after a user completes a payment.
-Update the payment status in the Payment model based on the verification response from Chapa (e.g., “Completed” or “Failed”).
-Implement Payment Workflow:
-
-When a user creates a booking, initiate the payment process and provide them with a link to complete the payment via Chapa.
-On successful payment, send a confirmation email to the user (using Celery for background tasks).
-Handle any errors or payment failures gracefully, updating the status in the Payment model accordingly.
-Test Payment Integration:
-
-Use Chapa’s sandbox environment to test payment initiation and verification.
-Ensure the entire payment workflow functions correctly, from initiation to status verification.
-Note: Include screenshots or logs demonstrating successful payment initiation, verification, and status update in the Payment model.
-
+Test the background task to ensure the email is sent asynchronously when a booking is created.
 Repo:
 
-GitHub repository: alx_travel_app_0x02
+GitHub repository: alx_travel_app_0x03
 Directory: alx_travel_app
-File: listings/views.py, listings/models.py,README.md
- 
-1. Manual Review
-mandatory
-Repo:
-
-GitHub repository: alx_travel_app_0x02
-Directory: alx_travel_app
+File: alx_travel_app/settings.py, listings/tasks.py, listings/views.py, README.md

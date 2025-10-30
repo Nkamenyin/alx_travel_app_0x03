@@ -19,6 +19,18 @@ CHAPA_SECRET_KEY = config("CHAPA_SECRET_KEY")
 ALLOWED_HOSTS = ['*']
 
 
+# Celery Configuration
+CELERY_BROKER_URL = 'amqp://localhost'  # RabbitMQ
+CELERY_RESULT_BACKEND = 'rpc://'  # Use RabbitMQ for result backend
+
+# Optional configurations
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Africa/Lagos'  # or your timezone
+
+
+
 # Application definition
 
 INSTALLED_APPS = [
